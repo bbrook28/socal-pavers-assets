@@ -105,8 +105,9 @@ window.SCP_CHROME={"header": "<a class=\"scp-skip\" href=\"#scp-main\">Skip to c
       var img = box.querySelector('.scp-svc__photo img');
       if (!img) { console.error('[scp] services list has no photo'); return; }
       var rows = box.querySelectorAll('a[data-scp-photo]');
+      var canHover = window.matchMedia && matchMedia('(hover: hover)').matches;
       rows.forEach(function (a) {
-        new Image().src = ASSETS + a.getAttribute('data-scp-photo'); // preload so the swap has no blank frame
+        if (canHover) new Image().src = ASSETS + a.getAttribute('data-scp-photo'); // so the swap has no blank frame
         function show() {
           var src = ASSETS + a.getAttribute('data-scp-photo');
           box.querySelectorAll('a.is-active').forEach(function (o) { o.classList.remove('is-active'); });
