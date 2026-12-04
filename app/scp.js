@@ -98,11 +98,36 @@ window.SCP_CHROME={"header": "<a class=\"scp-skip\" href=\"#scp-main\">Skip to c
       });
     });
   }
+  function services(root) {
+    root.querySelectorAll('.scp-svc').forEach(function (box) {
+      if (box.hasAttribute('data-ready')) return;
+      box.setAttribute('data-ready', '');
+      var img = box.querySelector('.scp-svc__photo img');
+      if (!img) { console.error('[scp] services list has no photo'); return; }
+      var rows = box.querySelectorAll('a[data-scp-photo]');
+      rows.forEach(function (a) {
+        new Image().src = ASSETS + a.getAttribute('data-scp-photo'); // preload so the swap has no blank frame
+        function show() {
+          var src = ASSETS + a.getAttribute('data-scp-photo');
+          box.querySelectorAll('a.is-active').forEach(function (o) { o.classList.remove('is-active'); });
+          a.classList.add('is-active');
+          if (img.src === new URL(src, location.href).href) return;
+          img.classList.add('is-swapping');
+          setTimeout(function () {
+            img.src = src; img.alt = a.getAttribute('data-scp-alt') || '';
+            img.classList.remove('is-swapping');
+          }, 120);
+        }
+        a.addEventListener('mouseenter', show);
+        a.addEventListener('focus', show);
+      });
+    });
+  }
   function year() {
     document.querySelectorAll('[data-scp-year]').forEach(function (s) { s.textContent = new Date().getFullYear(); });
   }
   function init() {
-    chrome(); header(); images(document); forms(document); year();
+    chrome(); header(); images(document); services(document); forms(document); year();
   }
   function boot() {
     fonts();
