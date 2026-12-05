@@ -130,8 +130,30 @@ window.SCP_CHROME={"header": "<a class=\"scp-skip\" href=\"#scp-main\">Skip to c
       box.setAttribute('data-ready', '');
       var range = box.querySelector('.scp-ba__range');
       if (!range || !box.querySelector('.scp-ba__before')) { console.error('[scp] before/after slider is missing its range or before photo'); return; }
-      function set() { box.style.setProperty('--scp-ba', range.value + '%'); }
-      range.addEventListener('input', set);
+      if (!window.PointerEvent) console.error('[scp] before/after slider: no pointer events in this browser, only the arrow keys move it');
+      function set(pct) {
+        if (pct == null) pct = +range.value; else range.value = Math.round(pct);
+        box.style.setProperty('--scp-ba', pct + '%');
+      }
+      function at(x) { var r = box.getBoundingClientRect(); return Math.min(100, Math.max(0, (x - r.left) / r.width * 100)); }
+      var drag = null; // the pointer that went down on the photo; a touch moves the split only once it goes sideways
+      box.addEventListener('pointerdown', function (e) {
+        if (e.button > 0) return;
+        drag = { id: e.pointerId, x: e.clientX, moved: e.pointerType === 'mouse' };
+        if (drag.moved) { e.preventDefault(); set(at(e.clientX)); } // mouse: no image drag or text selection
+        try { box.setPointerCapture(e.pointerId); } catch (err) {  }
+      });
+      box.addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (!drag.moved && Math.abs(e.clientX - drag.x) < 4) return;
+        drag.moved = true; set(at(e.clientX));
+      });
+      box.addEventListener('pointerup', function (e) {
+        if (drag && e.pointerId === drag.id && !drag.moved) set(at(e.clientX)); // a tap
+        drag = null;
+      });
+      box.addEventListener('pointercancel', function () { drag = null; });
+      range.addEventListener('input', function () { set(); });
       set();
     });
   }
