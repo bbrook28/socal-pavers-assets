@@ -124,11 +124,22 @@ window.SCP_CHROME={"header": "<a class=\"scp-skip\" href=\"#scp-main\">Skip to c
       });
     });
   }
+  function compare(root) {
+    root.querySelectorAll('.scp-ba').forEach(function (box) {
+      if (box.hasAttribute('data-ready')) return;
+      box.setAttribute('data-ready', '');
+      var range = box.querySelector('.scp-ba__range');
+      if (!range || !box.querySelector('.scp-ba__before')) { console.error('[scp] before/after slider is missing its range or before photo'); return; }
+      function set() { box.style.setProperty('--scp-ba', range.value + '%'); }
+      range.addEventListener('input', set);
+      set();
+    });
+  }
   function year() {
     document.querySelectorAll('[data-scp-year]').forEach(function (s) { s.textContent = new Date().getFullYear(); });
   }
   function init() {
-    chrome(); header(); images(document); services(document); forms(document); year();
+    chrome(); header(); images(document); services(document); compare(document); forms(document); year();
   }
   function boot() {
     fonts();
